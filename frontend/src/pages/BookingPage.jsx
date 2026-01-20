@@ -88,7 +88,7 @@ export default function BookingPage() {
       email: "",
       whatsapp: "",
       date: new Date(),
-      packageId: packages[0]?.id || mockBooking.packages[0]?.id || "",
+      packageId: mockBooking.packages[0]?.id || "",
       printCopies: 1,
       frameId: loadPreselectedFrameId(),
     },
