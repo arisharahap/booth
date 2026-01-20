@@ -666,6 +666,30 @@ export default function PhotoboothKiosk({ config, booking }) {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
+
+                {gateMessage ? (
+                  <div className="rounded-2xl border border-neutral-200 bg-muted/40 p-4 text-sm">
+                    <div className="font-semibold text-neutral-900">{gateMessage.title}</div>
+                    <div className="mt-1 text-muted-foreground">{gateMessage.desc}</div>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => (window.location.href = "/booking")}
+                      >
+                        Ke Booking
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => (window.location.href = config.routes.operatorPath)}
+                      >
+                        Ke Operator
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+
                     <div className="mb-1 text-sm font-medium">Layout</div>
                     <Tabs value={layout} onValueChange={setLayout}>
                       <TabsList className="grid w-full grid-cols-3">
