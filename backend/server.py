@@ -173,6 +173,180 @@ class OperatorLoginOut(BaseModel):
 
 
 class BookingCreate(BaseModel):
+
+# --- Photobooth API ---
+@api_router.post("/operators/login", response_model=OperatorLoginOut)
+async def operator_login(body: OperatorLoginIn):
+    op = await db.operators.find_one({"active": True}, {"_id": 0})
+    if not op:
+        raise HTTPException(status_code=400, detail="No operators configured")
+
+    # Allow multiple operators: check any matching pin
+    ops = await db.operators.find({"active": True}, {"_id": 0}).to_list(100)
+    matched = None
+    for candidate in ops:
+        if verify_pin(body.pin, candidate.get("pin_hash", "")):
+            matched = candidate
+            break
+
+    if not matched:
+        raise HTTPException(status_code=401, detail="PIN salah")
+
+    token = new_id()
+    expires_at = now_wib().replace(microsecond=0)  # start
+    expires_at = (expires_at + timedelta(hours=12)).isoformat()
+
+    await db.operator_sessions.insert_one(
+        {
+            "token": token,
+            "operator_id": matched["id"],
+            "created_at": now_wib().isoformat(),
+            "expires_at": expires_at,
+        }
+    )
+
+    safe_op = {k: v for k, v in matched.items() if k not in {"pin_hash"}}
+
+    return {"token": token, "operator": safe_op, "expires_at": expires_at}
+
+
+@api_router.get("/operators/me")
+async def operator_me(ctx=Depends(require_operator_token)):
+    op = ctx["operator"].copy()
+    op.pop("pin_hash", None)
+    return op
+
+
+@api_router.get("/packages", response_model=list[PackageOut])
+async def list_packages():
+    pkgs = await db.packages.find({"active": True}, {"_id": 0}).to_list(100)
+    return pkgs
+
+
+@api_router.put("/packages/{package_id}")
+async def update_package(package_id: str, body: PackageUpdate, ctx=Depends(require_operator_token)):
+    update = {k: v for k, v in body.model_dump().items() if v is not None}
+    if not update:
+        return {"ok": True}
+    update["updated_at"] = now_wib().isoformat()
+    await db.packages.update_one({"id": package_id}, {"$set": update}, upsert=False)
+    pkg = await db.packages.find_one({"id": package_id}, {"_id": 0})
+    if not pkg:
+        raise HTTPException(status_code=404, detail="Package not found")
+    return pkg
+
+
+def wib_today_str() -> str:
+    return now_wib().date().isoformat()
+
+
+@api_router.post("/bookings", response_model=BookingOut)
+async def create_booking(body: BookingCreate):
+    # Validate package exists
+    pkg = await db.packages.find_one({"id": body.package_id, "active": True}, {"_id": 0})
+    if not pkg:
+        raise HTTPException(status_code=400, detail="Paket tidak ditemukan")
+
+    # booking_date must be YYYY-MM-DD
+    try:
+        booking_date = datetime.fromisoformat(body.booking_date).date().isoformat()
+    except Exception:
+        # allow already YYYY-MM-DD
+        booking_date = body.booking_date
+
+    doc = {
+        "id": new_id(),
+        "status": "pending_payment",
+        "name": body.name,
+        "email": body.email,
+        "whatsapp": body.whatsapp,
+        "booking_date": booking_date,
+        "package_id": body.package_id,
+        "frame_id": body.frame_id,
+        "print_copies": int(body.print_copies),
+        "start_at": None,
+        "expires_at": None,
+        "created_at": now_wib().isoformat(),
+        "updated_at": now_wib().isoformat(),
+    }
+
+    await db.bookings.insert_one(doc)
+    return doc
+
+
+@api_router.get("/bookings/today", response_model=list[BookingOut])
+async def bookings_today(ctx=Depends(require_operator_token)):
+    today = wib_today_str()
+    docs = await db.bookings.find(
+        {"booking_date": today, "status": {"$in": ["paid", "active"]}},
+        {"_id": 0},
+    ).to_list(500)
+    return docs
+
+
+@api_router.post("/bookings/search", response_model=list[BookingOut])
+async def bookings_search(body: BookingSearchIn, ctx=Depends(require_operator_token)):
+    q = {"booking_date": body.booking_date, "status": {"$in": ["paid", "active"]}}
+    or_list = []
+    if body.whatsapp:
+        or_list.append({"whatsapp": body.whatsapp})
+    if body.email:
+        or_list.append({"email": body.email})
+    if or_list:
+        q["$or"] = or_list
+
+    docs = await db.bookings.find(q, {"_id": 0}).to_list(500)
+    return docs
+
+
+@api_router.post("/bookings/{booking_id}/mark_paid", response_model=BookingOut)
+async def mark_paid(booking_id: str, body: MarkPaidIn, ctx=Depends(require_operator_token)):
+    # Expire if not today
+    b = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+    if not b:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if b.get("booking_date") != wib_today_str():
+        await db.bookings.update_one({"id": booking_id}, {"$set": {"status": "expired", "updated_at": now_wib().isoformat()}})
+        raise HTTPException(status_code=400, detail="Booking sudah hangus (bukan hari ini)")
+
+    await db.bookings.update_one(
+        {"id": booking_id},
+        {"$set": {"status": "paid", "updated_at": now_wib().isoformat(), "payment_method": body.method}},
+    )
+    b2 = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+    return b2
+
+
+@api_router.post("/booth/start", response_model=BookingOut)
+async def booth_start(body: StartBoothIn, ctx=Depends(require_operator_token)):
+    b = await db.bookings.find_one({"id": body.booking_id}, {"_id": 0})
+    if not b:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if b.get("booking_date") != wib_today_str():
+        await db.bookings.update_one({"id": body.booking_id}, {"$set": {"status": "expired", "updated_at": now_wib().isoformat()}})
+        raise HTTPException(status_code=400, detail="Booking hangus (bukan hari ini)")
+
+    if b.get("status") not in {"paid", "active"}:
+        raise HTTPException(status_code=400, detail="Booking belum dibayar")
+
+    pkg = await db.packages.find_one({"id": b.get("package_id")}, {"_id": 0})
+    if not pkg:
+        raise HTTPException(status_code=400, detail="Paket tidak ditemukan")
+
+    start_at = now_wib().replace(microsecond=0)
+    expires_at = (start_at + timedelta(minutes=int(pkg.get("duration_minutes", 3)))).isoformat()
+
+    await db.bookings.update_one(
+        {"id": body.booking_id},
+        {"$set": {"status": "active", "start_at": start_at.isoformat(), "expires_at": expires_at, "updated_at": now_wib().isoformat()}},
+    )
+
+    b2 = await db.bookings.find_one({"id": body.booking_id}, {"_id": 0})
+    return b2
+
+
     name: str
     email: str
     whatsapp: str
