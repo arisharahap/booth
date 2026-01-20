@@ -130,5 +130,33 @@ export const mockBooking = {
   rules: {
     expiresSameDay: true,
     maxPrintCopies: 10,
+
+// Frame gallery (MOCK)
+export const mockFrames = {
+  themes: defaultThemes,
+  frames: [], // will be hydrated from /public/frames/manifest.json at runtime
+};
+
+export async function loadFrameGallery(manifestUrl) {
+  const res = await fetch(manifestUrl, { cache: "no-store" });
+  const json = await res.json();
+  const frames = (json.frames || []).map((f) => {
+    const meta = frameMetaById[f.id] || { tags: ["Elegant"], description: "Frame event" };
+    return {
+      id: f.id,
+      name: f.name,
+      src: f.src,
+      tags: meta.tags,
+      description: meta.description,
+    };
+  });
+
+  // add any meta-only frames if needed later
+  return {
+    themes: defaultThemes,
+    frames,
+  };
+}
+
   },
 };
