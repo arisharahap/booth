@@ -284,7 +284,7 @@ export default function BookingPage() {
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={form.watch("date")}
+                            selected={form.getValues("date")}
                             onSelect={(d) => d && form.setValue("date", d)}
                             initialFocus
                           />
