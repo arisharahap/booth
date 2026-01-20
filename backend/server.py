@@ -385,47 +385,6 @@ async def booth_start(body: StartBoothIn, ctx=Depends(require_operator_token)):
     return b2
 
 
-    name: str
-    email: str
-    whatsapp: str
-    booking_date: str  # YYYY-MM-DD (WIB)
-    package_id: str
-    frame_id: str
-    print_copies: int
-
-
-class BookingOut(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str
-    status: str
-    name: str
-    email: str
-    whatsapp: str
-    booking_date: str
-    package_id: str
-    frame_id: str
-    print_copies: int
-    start_at: str | None = None
-    expires_at: str | None = None
-    created_at: str
-    updated_at: str
-
-
-class BookingSearchIn(BaseModel):
-    booking_date: str  # YYYY-MM-DD
-    whatsapp: str | None = None
-    email: str | None = None
-
-
-class MarkPaidIn(BaseModel):
-    method: str = "offline"
-
-
-class StartBoothIn(BaseModel):
-    booking_id: str
-
-
-
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
