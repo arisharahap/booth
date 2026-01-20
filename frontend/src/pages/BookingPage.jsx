@@ -148,8 +148,8 @@ export default function BookingPage() {
     return frames.find((f) => f.id === fid) || null;
   }, [frames, form]);
 
-  const onSubmit = (v) => {
-    const booking = {
+  const onSubmit = async (v) => {
+    const localBooking = {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       status: "pending_payment",
@@ -161,32 +161,65 @@ export default function BookingPage() {
       printCopies: v.printCopies,
       package: packages.find((p) => p.id === v.packageId) || null,
       frame: frames.find((f) => f.id === v.frameId) || null,
-      // this will be used for kiosk time window
       startAt: null,
       expiresAt: null,
     };
 
-    // MOCK persistence for now
-    const existing = (() => {
-      try {
-        return JSON.parse(window.localStorage.getItem("photobooth_bookings") || "[]");
-      } catch {
-        return [];
-      }
-    })();
-    window.localStorage.setItem("photobooth_bookings", JSON.stringify([booking, ...existing]));
+    try {
+      const bookingDateStr = v.date.toISOString().slice(0, 10);
+      const res = await axios.post(`${API}/bookings`, {
+        name: v.name,
+        email: v.email,
+        whatsapp: v.whatsapp,
+        booking_date: bookingDateStr,
+        package_id: v.packageId,
+        frame_id: v.frameId,
+        print_copies: v.printCopies,
+      });
 
-    // also store as active booking draft for booth today
-    window.localStorage.setItem("photobooth_active_booking", JSON.stringify(booking));
+      // backend booking
+      const b = res.data;
+      const merged = {
+        ...localBooking,
+        id: b.id,
+        status: b.status,
+        date: b.booking_date,
+      };
 
-    setLastBooking(booking);
-    setPayOpen(true);
+      setLastBooking(merged);
+      setPayOpen(true);
 
-    toast({
-      title: "Booking dibuat",
-      description:
-        "Booking tersimpan (MOCK). Pembayaran QRIS akan aktif setelah integrasi Duitku backend.",
-    });
+      toast({
+        title: "Booking dibuat",
+        description:
+          "Booking tersimpan di server. Pembayaran QRIS akan aktif setelah integrasi Duitku.",
+      });
+    } catch (e) {
+      // Fallback: keep local so user can proceed
+      const existing = (() => {
+        try {
+          return JSON.parse(
+            window.localStorage.getItem("photobooth_bookings") || "[]"
+          );
+        } catch {
+          return [];
+        }
+      })();
+      window.localStorage.setItem(
+        "photobooth_bookings",
+        JSON.stringify([localBooking, ...existing])
+      );
+
+      setLastBooking(localBooking);
+      setPayOpen(true);
+
+      toast({
+        title: "Booking dibuat (fallback)",
+        description:
+          "Server belum siap / gagal dihubungi. Booking disimpan sementara di browser.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
