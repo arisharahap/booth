@@ -12,8 +12,8 @@ function App() {
     <div>
       <BrowserRouter>
         <Routes>
-          {/* Landing (optional) */}
-          <Route path="/" element={<ProductDetailPaket3 />} />
+          {/* Landing */}
+          <Route path="/" element={<LandingPage />} />
 
           {/* Booking + payment */}
           <Route path="/booking" element={<BookingPage />} />
