@@ -193,7 +193,7 @@ export default function PhotoboothKiosk({ config, booking }) {
 
       setTimeLeftMs(rem);
     }, 1000);
-    return () => window.clearTimeout(id);
+    return () => window.clearInterval(id);
   }, [serverBooking, graceMs]);
 
   const canUseBooth = React.useMemo(() => {
