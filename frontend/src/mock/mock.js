@@ -110,6 +110,13 @@ export const mockBooth = {
   },
   capture: {
     countdownSeconds: 3,
+  },
+  output: {
+    // 2:3 ratio, good for photobooth print
+    width: 1200,
+    height: 1800,
+  },
+};
 
 // Booking config (MOCK)
 export const mockBooking = {
@@ -120,13 +127,5 @@ export const mockBooking = {
   rules: {
     expiresSameDay: true,
     maxPrintCopies: 10,
-  },
-};
-
-  },
-  output: {
-    // 2:3 ratio, good for photobooth print
-    width: 1200,
-    height: 1800,
   },
 };
