@@ -103,7 +103,7 @@ function Chip({ children, checked }) {
   );
 }
 
-export default function PhotoboothKiosk({ config }) {
+export default function PhotoboothKiosk({ config, booking, authHeaders }) {
   const videoRef = React.useRef(null);
   const canvasRef = React.useRef(null);
 
