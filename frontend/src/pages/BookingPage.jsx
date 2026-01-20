@@ -140,8 +140,8 @@ export default function BookingPage() {
 
   const selectedPackage = React.useMemo(() => {
     const pid = form.watch("packageId");
-    return mockBooking.packages.find((p) => p.id === pid) || null;
-  }, [form]);
+    return packages.find((p) => p.id === pid) || null;
+  }, [packages, form]);
 
   const selectedFrame = React.useMemo(() => {
     const fid = form.watch("frameId");
