@@ -85,7 +85,7 @@ export default function BookingPage() {
       date: new Date(),
       packageId: mockBooking.packages[0]?.id || "",
       printCopies: 1,
-      frameId: "",
+      frameId: loadPreselectedFrameId(),
     },
   });
 
