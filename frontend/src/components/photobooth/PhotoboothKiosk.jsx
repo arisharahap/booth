@@ -441,6 +441,32 @@ export default function PhotoboothKiosk({ config, booking }) {
       toast({ title: "Pilih frame dulu" });
       return;
     }
+
+    // If booking exists, ensure session started (timer begins since booth opened)
+    if (serverBooking) {
+      await startFromServerIfNeeded();
+      // If still not active, block capture
+      const b = serverBooking;
+      const ok = b && (b.status === "active" || b.status === "paid") && !locked;
+      if (!ok) {
+        toast({
+          title: "Sesi belum aktif",
+          description: "Operator perlu tandai PAID lalu mulai sesi.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    if (!canUseBooth) {
+      toast({
+        title: "Waktu sesi habis",
+        description: "Sesi sudah berakhir (grace 10 detik).",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setCaptures([]);
     setOutput(null);
     setStep("capture");
