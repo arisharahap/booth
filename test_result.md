@@ -101,3 +101,86 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+## user_problem_statement: "Bangun aplikasi self-photobooth dengan booking (nama, gmail, WA, tanggal, jumlah copy print, pilih frame), operator/admin PIN, paket editable (3/5 menit), dan persiapan pembayaran Duitku (belum ada akun). Referensi UI dari halaman Minarsih Paket 3, tetapi desain dibuat elegan dan konten difokuskan pada photobooth."
+## backend:
+##   - task: "Seed data (packages + operator PIN)"
+##     implemented: true
+##     working: true
+##     file: "/app/backend/server.py"
+##     stuck_count: 0
+##     priority: "high"
+##     needs_retesting: true
+##     status_history:
+##       - working: true
+##         agent: "main"
+##         comment: "Added startup seeding for packages (p3/p5) and a seeded operator PIN=170304 (bcrypt hash)."
+##
+##   - task: "Operator auth (PIN login + session token)"
+##     implemented: true
+##     working: true
+##     file: "/app/backend/server.py"
+##     stuck_count: 0
+##     priority: "high"
+##     needs_retesting: true
+##     status_history:
+##       - working: true
+##         agent: "main"
+##         comment: "Implemented /api/operators/login, /api/operators/me with bearer token sessions (12h)."
+##
+##   - task: "Booking APIs (create/search/today/mark_paid/booth_start)"
+##     implemented: true
+##     working: true
+##     file: "/app/backend/server.py"
+##     stuck_count: 1
+##     priority: "high"
+##     needs_retesting: true
+##     status_history:
+##       - working: false
+##         agent: "main"
+##         comment: "Initial indentation error fixed; backend now running. Needs full API tests."
+##
+## frontend:
+##   - task: "Elegant landing + Frame & Event gallery"
+##     implemented: true
+##     working: true
+##     file: "/app/frontend/src/pages/LandingPage.jsx"
+##     stuck_count: 0
+##     priority: "medium"
+##     needs_retesting: false
+##     status_history:
+##       - working: true
+##         agent: "main"
+##         comment: "Landing / updated to elegant theme; replaced 'produk serupa' with gallery cards + preview modal + use for booking."
+##
+##   - task: "Booking page + backend integration (create booking + packages fetch)"
+##     implemented: true
+##     working: true
+##     file: "/app/frontend/src/pages/BookingPage.jsx"
+##     stuck_count: 1
+##     priority: "high"
+##     needs_retesting: true
+##     status_history:
+##       - working: false
+##         agent: "main"
+##         comment: "Had a temporary parsing error due to helper placement; fixed. Booking now POSTs to /api/bookings with fallback to localStorage. Needs backend testing."
+##
+## metadata:
+##   created_by: "main_agent"
+##   version: "1.0"
+##   test_sequence: 1
+##   run_ui: false
+##
+## test_plan:
+##   current_focus:
+##     - "Operator auth (PIN login + session token)"
+##     - "Booking APIs (create/search/today/mark_paid/booth_start)"
+##     - "Booking page + backend integration (create booking + packages fetch)"
+##   stuck_tasks:
+##     - "Booking APIs (create/search/today/mark_paid/booth_start)"
+##   test_all: false
+##   test_priority: "high_first"
+##
+## agent_communication:
+##   - agent: "main"
+##     message: "Implemented backend seed + operator PIN auth + booking APIs; frontend landing/gallery redesign; booking page now calls /api/packages and /api/bookings. Please test backend endpoints and core flows per test_plan."
