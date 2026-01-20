@@ -96,6 +96,8 @@ export default function BookingPage() {
 
   React.useEffect(() => {
     let cancelled = false;
+
+    // frames
     loadFrames(mockBooth.frames.manifestUrl).then((f) => {
       if (cancelled) return;
       setFrames(f);
@@ -106,6 +108,31 @@ export default function BookingPage() {
         else if (f[0]?.id) form.setValue("frameId", f[0].id);
       }
     });
+
+    // packages (backend)
+    axios
+      .get(`${API}/packages`)
+      .then((res) => {
+        if (cancelled) return;
+        if (Array.isArray(res.data) && res.data.length) {
+          setPackages(
+            res.data.map((p) => ({
+              id: p.id,
+              label: p.label,
+              durationMinutes: p.duration_minutes,
+              price: p.price_idr,
+            }))
+          );
+          // keep selection valid
+          const current = form.getValues("packageId");
+          const ok = res.data.some((p) => p.id === current);
+          if (!ok && res.data[0]?.id) form.setValue("packageId", res.data[0].id);
+        }
+      })
+      .catch(() => {
+        // fallback to mock
+      });
+
     return () => {
       cancelled = true;
     };
