@@ -34,11 +34,16 @@ print(f"Testing backend at: {API_BASE}")
 # Global variables for test data
 auth_token = None
 test_booking_id = None
+
+# Use Asia/Jakarta timezone to match backend
+TZ = ZoneInfo("Asia/Jakarta")
+today_wib = datetime.now(TZ).date().isoformat()
+
 test_data = {
     "name": "Sarah Johnson",
     "email": "sarah.johnson@email.com", 
     "whatsapp": "081234567890",
-    "booking_date": date.today().isoformat(),  # Today's date in YYYY-MM-DD format
+    "booking_date": today_wib,  # Today's date in Asia/Jakarta timezone
     "package_id": "p3",
     "frame_id": "frame1",
     "print_copies": 2
