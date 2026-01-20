@@ -182,11 +182,8 @@
 ##
 ## test_plan:
 ##   current_focus:
-##     - "Operator auth (PIN login + session token)"
-##     - "Booking APIs (create/search/today/mark_paid/booth_start)"
 ##     - "Booking page + backend integration (create booking + packages fetch)"
-##   stuck_tasks:
-##     - "Booking APIs (create/search/today/mark_paid/booth_start)"
+##   stuck_tasks: []
 ##   test_all: false
 ##   test_priority: "high_first"
 ##
