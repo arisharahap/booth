@@ -59,6 +59,15 @@ const schema = z.object({
     .int()
     .min(1, "Minimal 1")
     .max(10, "Maks 10"),
+
+function loadPreselectedFrameId() {
+  try {
+    return window.localStorage.getItem("photobooth_preselected_frame") || "";
+  } catch {
+    return "";
+  }
+}
+
   frameId: z.string().min(1, "Pilih frame"),
 });
 
