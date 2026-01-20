@@ -197,7 +197,8 @@ export default function PhotoboothKiosk({ config, booking }) {
   }, [serverBooking, graceMs]);
 
   const canUseBooth = React.useMemo(() => {
-    if (!serverBooking) return true; // allow demo without booking
+    // Production: booth requires booking
+    if (!serverBooking) return false;
     const st = serverBooking.status;
     return (st === "active" || st === "paid") && !locked;
   }, [serverBooking, locked]);
