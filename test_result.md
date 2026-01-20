@@ -138,13 +138,16 @@
 ##     implemented: true
 ##     working: true
 ##     file: "/app/backend/server.py"
-##     stuck_count: 1
+##     stuck_count: 0
 ##     priority: "high"
-##     needs_retesting: true
+##     needs_retesting: false
 ##     status_history:
 ##       - working: false
 ##         agent: "main"
 ##         comment: "Initial indentation error fixed; backend now running. Needs full API tests."
+##       - working: true
+##         agent: "testing"
+##         comment: "✅ VERIFIED: All booking APIs working perfectly. POST /api/bookings creates booking with status=pending_payment. POST /api/bookings/{id}/mark_paid changes status to paid (only for today's bookings, correctly expires old ones). POST /api/booth/start sets status=active with proper start_at/expires_at timestamps. POST /api/bookings/search finds bookings by whatsapp/email. GET /api/bookings/today lists paid/active bookings. MongoDB writes confirmed working. All edge cases handled correctly."
 ##
 ## frontend:
 ##   - task: "Elegant landing + Frame & Event gallery"
