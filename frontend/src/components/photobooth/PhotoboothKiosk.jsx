@@ -473,6 +473,15 @@ export default function PhotoboothKiosk({ config, booking }) {
   };
 
   const onCaptureSequence = async () => {
+    if (!canUseBooth) {
+      toast({
+        title: "Sesi terkunci",
+        description: "Waktu sudah habis. Silakan buat booking baru.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setBusy(true);
     try {
       const required = clamp(shots, 1, layout === "single" ? 1 : layout === "strip2" ? 2 : 4);
