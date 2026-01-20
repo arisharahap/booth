@@ -1,7 +1,7 @@
 import React from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { CalendarIcon, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -138,10 +138,11 @@ export default function BookingPage() {
     };
   }, [form]);
 
-  const packageId = form.getValues("packageId");
-  const selectedPackage = packages.find((p) => p.id === packageId) || null;
+  const packageId = useWatch({ control: form.control, name: "packageId" });
+  const frameId = useWatch({ control: form.control, name: "frameId" });
+  const dateVal = useWatch({ control: form.control, name: "date" });
 
-  const frameId = form.getValues("frameId");
+  const selectedPackage = packages.find((p) => p.id === packageId) || null;
   const selectedFrame = frames.find((f) => f.id === frameId) || null;
 
   const onSubmit = async (v) => {
@@ -275,8 +276,8 @@ export default function BookingPage() {
                             variant="outline"
                             className="w-full justify-between rounded-lg"
                           >
-                            {form.getValues("date")
-                              ? format(form.getValues("date"), "PPP", { locale: idLocale })
+                            {dateVal
+                              ? format(dateVal, "PPP", { locale: idLocale })
                               : "Pilih tanggal"}
                             <CalendarIcon className="ml-2 h-4 w-4" />
                           </Button>
@@ -284,7 +285,7 @@ export default function BookingPage() {
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
-                            selected={form.getValues("date")}
+                            selected={dateVal}
                             onSelect={(d) => d && form.setValue("date", d)}
                             initialFocus
                           />
@@ -299,7 +300,7 @@ export default function BookingPage() {
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                       <Label>Paket / Durasi</Label>
-                      <Select value={form.getValues("packageId")} onValueChange={(v) => form.setValue("packageId", v)}>
+                      <Select value={packageId} onValueChange={(v) => form.setValue("packageId", v)}>
                         <SelectTrigger className="rounded-lg">
                           <SelectValue placeholder="Pilih paket" />
                         </SelectTrigger>
@@ -333,7 +334,7 @@ export default function BookingPage() {
 
                   <div>
                     <Label>Pilih Frame</Label>
-                    <Select value={form.getValues("frameId")} onValueChange={(v) => form.setValue("frameId", v)}>
+                    <Select value={frameId} onValueChange={(v) => form.setValue("frameId", v)}>
                       <SelectTrigger className="rounded-lg">
                         <SelectValue placeholder="Pilih frame" />
                       </SelectTrigger>
