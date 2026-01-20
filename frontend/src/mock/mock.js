@@ -97,3 +97,23 @@ export function buildWhatsAppLink({ phoneE164, message }) {
   const encoded = encodeURIComponent(message || "");
   return `https://wa.me/${phoneE164}?text=${encoded}`;
 }
+
+
+// Photobooth app config (MOCK)
+export const mockBooth = {
+  routes: {
+    kioskPath: "/booth",
+    operatorPath: "/operator",
+  },
+  frames: {
+    manifestUrl: "/frames/manifest.json",
+  },
+  capture: {
+    countdownSeconds: 3,
+  },
+  output: {
+    // 2:3 ratio, good for photobooth print
+    width: 1200,
+    height: 1800,
+  },
+};
