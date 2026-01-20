@@ -94,7 +94,12 @@ export default function BookingPage() {
     loadFrames(mockBooth.frames.manifestUrl).then((f) => {
       if (cancelled) return;
       setFrames(f);
-      if (f[0]?.id) form.setValue("frameId", f[0].id);
+      const pre = loadPreselectedFrameId();
+      const exists = pre && f.some((x) => x.id === pre);
+      if (!form.getValues("frameId")) {
+        if (exists) form.setValue("frameId", pre);
+        else if (f[0]?.id) form.setValue("frameId", f[0].id);
+      }
     });
     return () => {
       cancelled = true;
