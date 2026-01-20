@@ -328,7 +328,10 @@ async def bookings_today(ctx=Depends(require_operator_token)):
 
 @api_router.post("/bookings/search", response_model=list[BookingOut])
 async def bookings_search(body: BookingSearchIn, ctx=Depends(require_operator_token)):
-    q = {"booking_date": body.booking_date, "status": {"$in": ["paid", "active"]}}
+    q = {
+        "booking_date": body.booking_date,
+        "status": {"$in": ["pending_payment", "paid", "active"]},
+    }
     or_list = []
     if body.whatsapp:
         or_list.append({"whatsapp": body.whatsapp})
