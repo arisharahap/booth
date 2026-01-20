@@ -110,11 +110,14 @@
 ##     file: "/app/backend/server.py"
 ##     stuck_count: 0
 ##     priority: "high"
-##     needs_retesting: true
+##     needs_retesting: false
 ##     status_history:
 ##       - working: true
 ##         agent: "main"
 ##         comment: "Added startup seeding for packages (p3/p5) and a seeded operator PIN=170304 (bcrypt hash)."
+##       - working: true
+##         agent: "testing"
+##         comment: "✅ VERIFIED: GET /api/packages returns p3 (3min, 25000 IDR) and p5 (5min, 30000 IDR) packages with correct structure. Seed data working perfectly."
 ##
 ##   - task: "Operator auth (PIN login + session token)"
 ##     implemented: true
