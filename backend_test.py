@@ -336,7 +336,7 @@ def test_bookings_today():
             print(f"Today's bookings: {len(bookings)} found")
             
             # Verify all bookings are for today and have correct status
-            today_str = date.today().isoformat()
+            today_str = today_wib  # Use WIB timezone date
             for booking in bookings:
                 if booking.get('booking_date') != today_str:
                     print(f"❌ FAIL: Found booking not for today: {booking.get('booking_date')}")
