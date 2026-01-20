@@ -1,4 +1,6 @@
 import React from "react";
+// Operator page: handles PIN auth + booking management.
+
 import axios from "axios";
 import { Download, Printer, Search, ShieldCheck, Trash2 } from "lucide-react";
 
