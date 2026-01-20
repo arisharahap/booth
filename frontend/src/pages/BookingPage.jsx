@@ -333,7 +333,7 @@ export default function BookingPage() {
 
                   <div>
                     <Label>Pilih Frame</Label>
-                    <Select value={form.watch("frameId")} onValueChange={(v) => form.setValue("frameId", v)}>
+                    <Select value={form.getValues("frameId")} onValueChange={(v) => form.setValue("frameId", v)}>
                       <SelectTrigger className="rounded-lg">
                         <SelectValue placeholder="Pilih frame" />
                       </SelectTrigger>
