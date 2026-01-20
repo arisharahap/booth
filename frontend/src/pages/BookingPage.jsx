@@ -275,7 +275,7 @@ export default function BookingPage() {
                           <SelectValue placeholder="Pilih paket" />
                         </SelectTrigger>
                         <SelectContent>
-                          {mockBooking.packages.map((p) => (
+                          {packages.map((p) => (
                             <SelectItem key={p.id} value={p.id}>
                               {p.label}
                             </SelectItem>
