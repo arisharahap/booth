@@ -189,13 +189,27 @@ export default function OperatorPage() {
               Operator / Admin
             </div>
             <div className="mt-1 text-sm text-muted-foreground">
-              Daftar sesi hasil foto dari kiosk. (Versi ini masih <b>MOCK</b> — data
-              tersimpan di browser.)
+              Login PIN untuk akses booking hari ini, tandai lunas (offline), dan mulai sesi booth.
             </div>
           </div>
-          <div className="flex gap-2">
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {auth.token ? (
+              <Button
+                variant="outline"
+                className="rounded-full"
+                onClick={() => {
+                  setAuth({ token: "", operator: null });
+                  setToken("");
+                  toast({ title: "Logout" });
+                }}
+              >
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                Logout
+              </Button>
+            ) : null}
             <Button variant="outline" onClick={refresh} className="rounded-full">
-              Refresh
+              Refresh Sesi Foto
             </Button>
             <Button
               variant="destructive"
@@ -207,22 +221,166 @@ export default function OperatorPage() {
               }}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Hapus Semua
+              Hapus Sesi Lokal
             </Button>
           </div>
         </div>
 
         <Separator className="my-6" />
 
+        {!auth.token ? (
+          <Card className="border-neutral-200">
+            <CardHeader>
+              <CardTitle className="text-lg">Login Operator (PIN)</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 md:grid-cols-[280px_180px] md:items-end">
+              <div>
+                <Label>PIN</Label>
+                <Input
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="Masukkan PIN"
+                  type="password"
+                />
+                <div className="mt-1 text-xs text-muted-foreground">
+                  PIN seed awal: <b>170304</b>
+                </div>
+              </div>
+              <Button
+                className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
+                onClick={login}
+              >
+                <ShieldCheck className="mr-2 h-4 w-4" /> Login
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
+              <Card className="border-neutral-200">
+                <CardHeader>
+                  <CardTitle className="text-lg">Search Booking (Hari Ini)</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div>
+                      <Label>WhatsApp</Label>
+                      <Input
+                        value={queryWa}
+                        onChange={(e) => setQueryWa(e.target.value)}
+                        placeholder="08xxxx"
+                      />
+                    </div>
+                    <div>
+                      <Label>Email</Label>
+                      <Input
+                        value={queryEmail}
+                        onChange={(e) => setQueryEmail(e.target.value)}
+                        placeholder="nama@gmail.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
+                      onClick={searchBookings}
+                    >
+                      <Search className="mr-2 h-4 w-4" /> Cari
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={loadTodayBookings}
+                    >
+                      Lihat Semua Hari Ini
+                    </Button>
+                  </div>
+
+                  <div className="text-xs text-muted-foreground">
+                    Booking hangus jika bukan tanggal hari ini (WIB).
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-neutral-200">
+                <CardHeader>
+                  <CardTitle className="text-lg">Booking Hari Ini</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {bookings.length === 0 ? (
+                    <div className="text-sm text-muted-foreground">
+                      Tidak ada booking yang tampil. Buat booking di <b>/booking</b>.
+                    </div>
+                  ) : null}
+
+                  <div className="space-y-3">
+                    {bookings.map((b) => (
+                      <div
+                        key={b.id}
+                        className="rounded-2xl border border-neutral-200 bg-white p-4"
+                      >
+                        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                          <div>
+                            <div className="text-sm font-bold text-neutral-900">{b.name}</div>
+                            <div className="mt-1 text-xs text-muted-foreground">
+                              {b.email} • {b.whatsapp}
+                            </div>
+                            <div className="mt-2 text-xs text-muted-foreground">
+                              Paket: <b>{b.package_id}</b> • Frame: <b>{b.frame_id}</b> • Copy: <b>{b.print_copies}</b>
+                            </div>
+                            <div className="mt-1 text-xs text-muted-foreground">
+                              Status: <b>{b.status}</b>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col gap-2 sm:flex-row">
+                            <Button
+                              variant="outline"
+                              className="rounded-full"
+                              onClick={() => markPaid(b.id)}
+                              disabled={b.status !== "pending_payment"}
+                            >
+                              Tandai Lunas
+                            </Button>
+                            <Button
+                              className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
+                              onClick={() => {
+                                // pass active booking into booth
+                                window.localStorage.setItem(
+                                  "photobooth_active_booking_server",
+                                  JSON.stringify(b)
+                                );
+                                window.location.href = mockBooth.routes.kioskPath;
+                              }}
+                              disabled={b.status !== "paid" && b.status !== "active"}
+                            >
+                              Mulai Booth
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </>
+        )}
+
+        <Separator className="my-8" />
+
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {sessions.length === 0 ? (
             <Card className="border-neutral-200">
               <CardHeader>
-                <CardTitle className="text-lg">Belum ada sesi</CardTitle>
+                <CardTitle className="text-lg">Sesi Foto (Lokal)</CardTitle>
               </CardHeader>
               <CardContent className="text-sm text-muted-foreground">
-                Jalankan kiosk di <b>{mockBooth.routes.kioskPath}</b>, ambil foto,
-                lalu kembali ke sini.
+                Jalankan kiosk di <b>{mockBooth.routes.kioskPath}</b>, ambil foto, lalu kembali ke sini.
+                <div className="mt-2 text-xs text-muted-foreground">
+                  Catatan: sesi foto masih tersimpan <b>MOCK</b> di browser. Nanti bisa dipindah ke backend.
+                </div>
               </CardContent>
             </Card>
           ) : null}
@@ -263,7 +421,7 @@ export default function OperatorPage() {
                   </Button>
 
                   <Button
-                    className="w-full rounded-full bg-[#3B82F6] text-white hover:bg-[#2F6FE0]"
+                    className="w-full rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
                     onClick={() => {
                       if (!s.output) return;
                       printImage(s.output);
