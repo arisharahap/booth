@@ -366,7 +366,10 @@ export default function OperatorPage() {
                             </Button>
                             <Button
                               className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
-                              onClick={() => startBooth(b.id)}
+                              onClick={() => {
+                                // Start session server-side, then open booth
+                                startBooth(b.id);
+                              }}
                               disabled={b.status !== "paid" && b.status !== "active"}
                             >
                               Mulai Booth
