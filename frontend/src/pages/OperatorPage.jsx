@@ -89,12 +89,6 @@ export default function OperatorPage() {
 
   const refresh = () => setSessions(loadSessions());
 
-  React.useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === "photobooth_sessions") refresh();
-    };
-    window.addEventListener("storage", onStorage);
-
   const authHeaders = React.useMemo(() => {
     const t = auth.token;
     return t ? { Authorization: `Bearer ${t}` } : {};
@@ -125,6 +119,14 @@ export default function OperatorPage() {
       });
     }
   }, [auth.token, authHeaders]);
+
+  React.useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === "photobooth_sessions") refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   React.useEffect(() => {
     loadMe();
@@ -176,9 +178,6 @@ export default function OperatorPage() {
       toast({ title: "Search gagal", variant: "destructive" });
     }
   };
-
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
 
   return (
     <div className="min-h-screen bg-white">
