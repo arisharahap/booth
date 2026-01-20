@@ -159,7 +159,7 @@ export default function BookingPage() {
       whatsappDigits: normalizeToDigits(v.whatsapp),
       date: v.date.toISOString(),
       printCopies: v.printCopies,
-      package: mockBooking.packages.find((p) => p.id === v.packageId) || null,
+      package: packages.find((p) => p.id === v.packageId) || null,
       frame: frames.find((f) => f.id === v.frameId) || null,
       // this will be used for kiosk time window
       startAt: null,
