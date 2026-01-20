@@ -7,6 +7,7 @@ Tests all backend endpoints according to test_result.md requirements
 import requests
 import json
 from datetime import datetime, date
+from zoneinfo import ZoneInfo
 import sys
 import os
 
