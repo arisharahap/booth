@@ -25,6 +25,108 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
+# Timezone
+TZ = ZoneInfo("Asia/Jakarta")
+
+# Password hashing for operator PIN
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def now_wib() -> datetime:
+    return datetime.now(TZ)
+
+
+def hash_pin(pin: str) -> str:
+    return pwd_context.hash(pin)
+
+
+def verify_pin(pin: str, pin_hash: str) -> bool:
+    return pwd_context.verify(pin, pin_hash)
+
+
+def new_id() -> str:
+    return str(uuid.uuid4())
+
+
+def parse_bearer(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    if not authorization.lower().startswith("bearer "):
+        return None
+    return authorization.split(" ", 1)[1].strip() or None
+
+
+async def require_operator_token(authorization: str | None = Header(default=None)):
+    token = parse_bearer(authorization)
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing Bearer token")
+
+    sess = await db.operator_sessions.find_one({"token": token})
+    if not sess:
+        raise HTTPException(status_code=401, detail="Invalid session")
+
+    # expiry
+    expires_at = sess.get("expires_at")
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at and expires_at < now_wib():
+        raise HTTPException(status_code=401, detail="Session expired")
+
+    op = await db.operators.find_one({"id": sess.get("operator_id"), "active": True}, {"_id": 0})
+    if not op:
+        raise HTTPException(status_code=401, detail="Operator not found")
+
+    return {"token": token, "operator": op}
+
+
+async def ensure_seed_data():
+    # Seed packages
+    existing_pkg = await db.packages.count_documents({})
+    if existing_pkg == 0:
+        await db.packages.insert_many(
+            [
+                {
+                    "id": "p3",
+                    "label": "Paket 3 Menit — Rp 25.000",
+                    "duration_minutes": 3,
+                    "price_idr": 25000,
+                    "active": True,
+                    "created_at": now_wib().isoformat(),
+                    "updated_at": now_wib().isoformat(),
+                },
+                {
+                    "id": "p5",
+                    "label": "Paket 5 Menit — Rp 30.000",
+                    "duration_minutes": 5,
+                    "price_idr": 30000,
+                    "active": True,
+                    "created_at": now_wib().isoformat(),
+                    "updated_at": now_wib().isoformat(),
+                },
+            ]
+        )
+
+    # Seed operator with provided PIN (170304)
+    existing_op = await db.operators.find_one({"seed": True})
+    if not existing_op:
+        await db.operators.insert_one(
+            {
+                "id": new_id(),
+                "display_name": "Operator Seed",
+                "pin_hash": hash_pin("170304"),
+                "active": True,
+                "seed": True,
+                "created_at": now_wib().isoformat(),
+                "updated_at": now_wib().isoformat(),
+            }
+        )
+
+
+@app.on_event("startup")
+async def on_startup():
+    await ensure_seed_data()
+
+
 app = FastAPI()
 
 # Create a router with the /api prefix
