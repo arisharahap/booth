@@ -141,10 +141,8 @@ export default function BookingPage() {
   const packageId = form.getValues("packageId");
   const selectedPackage = packages.find((p) => p.id === packageId) || null;
 
-  const selectedFrame = React.useMemo(() => {
-    const fid = form.watch("frameId");
-    return frames.find((f) => f.id === fid) || null;
-  }, [frames, form]);
+  const frameId = form.getValues("frameId");
+  const selectedFrame = frames.find((f) => f.id === frameId) || null;
 
   const onSubmit = async (v) => {
     const localBooking = {
