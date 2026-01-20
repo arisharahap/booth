@@ -100,6 +100,9 @@ function printImageCopies(dataUrl, copies) {
       </body>
     </html>
   `);
+  win.document.close();
+}
+
 function readOperatorToken() {
   try {
     return window.localStorage.getItem("operator_token") || "";
@@ -114,15 +117,11 @@ function getAuthHeaders() {
 }
 
 function computeRemainingMs(booking) {
-  const start = booking?.start_at || booking?.startAt;
   const expires = booking?.expires_at || booking?.expiresAt;
-  if (!start || !expires) return null;
+  if (!expires) return null;
   const endMs = new Date(expires).getTime();
   const nowMs = Date.now();
   return endMs - nowMs;
-}
-
-  win.document.close();
 }
 
 function Chip({ children, checked }) {
