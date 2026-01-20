@@ -133,8 +133,8 @@ export default function LandingPage() {
       </section>
 
       <FrameGallery
-        frames={mockFrames.frames}
-        themes={mockFrames.themes}
+        frames={gallery.frames}
+        themes={gallery.themes}
         onUseForBooking={(frame) => {
           try {
             window.localStorage.setItem("photobooth_preselected_frame", frame.id);
