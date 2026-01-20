@@ -236,6 +236,7 @@ export default function PhotoboothKiosk({ config, booking }) {
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${m}:${String(r).padStart(2, "0")}`;
+  };
 
   const gateMessage = React.useMemo(() => {
     if (!serverBooking) {
@@ -258,8 +259,6 @@ export default function PhotoboothKiosk({ config, booking }) {
     }
     return null;
   }, [serverBooking, locked]);
-
-  };
 
 
   const bookingInfo = React.useMemo(() => {
