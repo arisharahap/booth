@@ -317,7 +317,10 @@ async def create_booking(body: BookingCreate):
 async def bookings_today(ctx=Depends(require_operator_token)):
     today = wib_today_str()
     docs = await db.bookings.find(
-        {"booking_date": today, "status": {"$in": ["paid", "active"]}},
+        {
+            "booking_date": today,
+            "status": {"$in": ["pending_payment", "paid", "active"]},
+        },
         {"_id": 0},
     ).to_list(500)
     return docs
