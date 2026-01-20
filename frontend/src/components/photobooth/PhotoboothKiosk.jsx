@@ -237,6 +237,20 @@ export default function PhotoboothKiosk({ config, booking }) {
     return `${m}:${String(r).padStart(2, "0")}`;
   };
 
+
+  const bookingInfo = React.useMemo(() => {
+    const b = serverBooking;
+    if (!b) return null;
+    return {
+      name: b.name,
+      email: b.email,
+      whatsapp: b.whatsapp,
+      status: b.status,
+      printCopies: b.print_copies ?? b.printCopies ?? 1,
+      expiresAt: b.expires_at || b.expiresAt || null,
+    };
+  }, [serverBooking]);
+
   React.useEffect(() => {
     let cancelled = false;
 
