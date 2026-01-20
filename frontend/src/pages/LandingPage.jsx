@@ -109,7 +109,7 @@ export default function LandingPage() {
               <div className="rounded-3xl border border-neutral-200 bg-white p-4 shadow-sm">
                 <div className="text-sm font-semibold">Preview Frame Pilihan</div>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  {mockFrames.frames.slice(0, 2).map((f) => (
+                  {(gallery.frames || []).slice(0, 2).map((f) => (
                     <div key={f.id} className="rounded-2xl border bg-white p-2">
                       <div className="aspect-[2/3] overflow-hidden rounded-xl bg-muted">
                         <img src={f.src} alt={f.name} className="h-full w-full object-contain" />
@@ -120,6 +120,11 @@ export default function LandingPage() {
                       </div>
                     </div>
                   ))}
+                  {(gallery.frames || []).length === 0 ? (
+                    <div className="col-span-2 rounded-2xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+                      Tambahkan frame di <b>public/frames/manifest.json</b>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
