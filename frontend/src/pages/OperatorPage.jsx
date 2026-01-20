@@ -94,6 +94,89 @@ export default function OperatorPage() {
       if (e.key === "photobooth_sessions") refresh();
     };
     window.addEventListener("storage", onStorage);
+
+  const authHeaders = React.useMemo(() => {
+    const t = auth.token;
+    return t ? { Authorization: `Bearer ${t}` } : {};
+  }, [auth.token]);
+
+  const loadMe = React.useCallback(async () => {
+    if (!auth.token) return;
+    try {
+      const res = await axios.get(`${API}/operators/me`, { headers: authHeaders });
+      setAuth((prev) => ({ ...prev, operator: res.data }));
+    } catch {
+      // token invalid
+      setAuth({ token: "", operator: null });
+      setToken("");
+    }
+  }, [auth.token, authHeaders]);
+
+  const loadTodayBookings = React.useCallback(async () => {
+    if (!auth.token) return;
+    try {
+      const res = await axios.get(`${API}/bookings/today`, { headers: authHeaders });
+      setBookings(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      toast({
+        title: "Gagal memuat booking",
+        description: "Pastikan PIN benar dan server aktif.",
+        variant: "destructive",
+      });
+    }
+  }, [auth.token, authHeaders]);
+
+  React.useEffect(() => {
+    loadMe();
+    loadTodayBookings();
+  }, [loadMe, loadTodayBookings]);
+
+  const login = async () => {
+    try {
+      const res = await axios.post(`${API}/operators/login`, { pin });
+      setAuth({ token: res.data.token, operator: res.data.operator });
+      setToken(res.data.token);
+      toast({ title: "Login berhasil" });
+      setPin("");
+    } catch {
+      toast({ title: "PIN salah", variant: "destructive" });
+    }
+  };
+
+  const markPaid = async (bookingId) => {
+    try {
+      await axios.post(
+        `${API}/bookings/${bookingId}/mark_paid`,
+        { method: "offline" },
+        { headers: authHeaders }
+      );
+      toast({ title: "Status: PAID" });
+      loadTodayBookings();
+    } catch (e) {
+      toast({
+        title: "Gagal tandai lunas",
+        description: e?.response?.data?.detail || "Coba lagi.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const searchBookings = async () => {
+    if (!auth.token) return;
+    try {
+      const today = new Date();
+      const yyyyMmDd = today.toISOString().slice(0, 10);
+      const res = await axios.post(
+        `${API}/bookings/search`,
+        { booking_date: yyyyMmDd, whatsapp: queryWa || null, email: queryEmail || null },
+        { headers: authHeaders }
+      );
+      setBookings(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      toast({ title: "Search gagal", variant: "destructive" });
+    }
+  };
+
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
