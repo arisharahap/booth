@@ -9,9 +9,25 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import FrameGallery from "@/components/frames/FrameGallery";
 
-import { mockBooth, mockFrames, mockSite } from "@/mock/mock";
+import { mockBooth, mockSite, loadFrameGallery } from "@/mock/mock";
 
 export default function LandingPage() {
+  const [gallery, setGallery] = React.useState({ themes: [], frames: [] });
+
+  React.useEffect(() => {
+    let cancelled = false;
+    loadFrameGallery(mockBooth.frames.manifestUrl)
+      .then((g) => {
+        if (!cancelled) setGallery(g);
+      })
+      .catch(() => {
+        // ignore
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const heroStyle = {
     backgroundColor: "#F5F1EA",
     backgroundImage:
