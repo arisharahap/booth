@@ -236,6 +236,29 @@ export default function PhotoboothKiosk({ config, booking }) {
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${m}:${String(r).padStart(2, "0")}`;
+
+  const gateMessage = React.useMemo(() => {
+    if (!serverBooking) {
+      return {
+        title: "Booth memerlukan Booking",
+        desc: "Buat booking terlebih dulu, lalu operator mulai sesi dari halaman /operator.",
+      };
+    }
+    if (locked) {
+      return {
+        title: "Sesi berakhir",
+        desc: "Waktu sesi habis (termasuk grace 10 detik). Silakan booking ulang.",
+      };
+    }
+    if (serverBooking.status === "pending_payment") {
+      return {
+        title: "Menunggu pembayaran",
+        desc: "Operator perlu tandai LUNAS (offline) dulu.",
+      };
+    }
+    return null;
+  }, [serverBooking, locked]);
+
   };
 
 
