@@ -79,6 +79,7 @@ export default function BookingPage() {
   const [frames, setFrames] = React.useState([]);
   const [payOpen, setPayOpen] = React.useState(false);
   const [lastBooking, setLastBooking] = React.useState(null);
+  const [packages, setPackages] = React.useState(mockBooking.packages);
 
   const form = useForm({
     resolver: zodResolver(schema),
