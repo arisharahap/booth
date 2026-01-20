@@ -59,6 +59,8 @@ const schema = z.object({
     .int()
     .min(1, "Minimal 1")
     .max(10, "Maks 10"),
+  frameId: z.string().min(1, "Pilih frame"),
+});
 
 function loadPreselectedFrameId() {
   try {
@@ -67,9 +69,6 @@ function loadPreselectedFrameId() {
     return "";
   }
 }
-
-  frameId: z.string().min(1, "Pilih frame"),
-});
 
 export default function BookingPage() {
   const [frames, setFrames] = React.useState([]);
