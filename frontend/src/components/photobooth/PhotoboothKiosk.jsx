@@ -145,20 +145,6 @@ export default function PhotoboothKiosk({ config, booking }) {
 
   const [step, setStep] = React.useState("frame"); // frame | capture | preview
   const [busy, setBusy] = React.useState(false);
-
-  const bookingInfo = React.useMemo(() => {
-    const b = serverBooking;
-    if (!b) return null;
-    return {
-      name: b.name,
-      email: b.email,
-      whatsapp: b.whatsapp,
-      status: b.status,
-      printCopies: b.print_copies ?? b.printCopies ?? 1,
-      expiresAt: b.expires_at || b.expiresAt || null,
-    };
-  }, [serverBooking]);
-
   const [countdown, setCountdown] = React.useState(0);
 
   const [layout, setLayout] = React.useState("grid4"); // single | strip2 | grid4
