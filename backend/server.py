@@ -24,7 +24,9 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
+app = FastAPI()
+
 # Timezone
 TZ = ZoneInfo("Asia/Jakarta")
 
@@ -65,14 +67,15 @@ async def require_operator_token(authorization: str | None = Header(default=None
     if not sess:
         raise HTTPException(status_code=401, detail="Invalid session")
 
-    # expiry
     expires_at = sess.get("expires_at")
     if isinstance(expires_at, str):
         expires_at = datetime.fromisoformat(expires_at)
     if expires_at and expires_at < now_wib():
         raise HTTPException(status_code=401, detail="Session expired")
 
-    op = await db.operators.find_one({"id": sess.get("operator_id"), "active": True}, {"_id": 0})
+    op = await db.operators.find_one(
+        {"id": sess.get("operator_id"), "active": True}, {"_id": 0}
+    )
     if not op:
         raise HTTPException(status_code=401, detail="Operator not found")
 
@@ -126,8 +129,6 @@ async def ensure_seed_data():
 async def on_startup():
     await ensure_seed_data()
 
-
-app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
