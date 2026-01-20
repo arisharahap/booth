@@ -173,6 +173,44 @@ class OperatorLoginOut(BaseModel):
 
 
 class BookingCreate(BaseModel):
+    name: str
+    email: str
+    whatsapp: str
+    booking_date: str  # YYYY-MM-DD (WIB)
+    package_id: str
+    frame_id: str
+    print_copies: int
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    status: str
+    name: str
+    email: str
+    whatsapp: str
+    booking_date: str
+    package_id: str
+    frame_id: str
+    print_copies: int
+    start_at: str | None = None
+    expires_at: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class BookingSearchIn(BaseModel):
+    booking_date: str
+    whatsapp: str | None = None
+    email: str | None = None
+
+
+class MarkPaidIn(BaseModel):
+    method: str = "offline"
+
+
+class StartBoothIn(BaseModel):
+    booking_id: str
 
 # --- Photobooth API ---
 @api_router.post("/operators/login", response_model=OperatorLoginOut)
