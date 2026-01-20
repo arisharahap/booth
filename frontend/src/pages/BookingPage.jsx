@@ -24,8 +24,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { toast } from "@/hooks/use-toast";
 
+import axios from "axios";
+
 import PaymentModal from "@/components/booking/PaymentModal";
 import { mockBooth, mockBooking, mockSite } from "@/mock/mock";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 async function loadFrames(manifestUrl) {
   try {
