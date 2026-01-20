@@ -23,15 +23,7 @@ export default function BoothPage() {
       <TopLanguageBar languages={mockSite.languages} currentCode="id" />
       <Navbar nav={mockSite.nav} />
 
-      <OperatorGate>
-        {({ authHeaders }) => (
-          <PhotoboothKiosk
-            config={mockBooth}
-            booking={booking}
-            authHeaders={authHeaders}
-          />
-        )}
-      </OperatorGate>
+      <PhotoboothKiosk config={mockBooth} booking={booking} />
     </div>
   );
 }
