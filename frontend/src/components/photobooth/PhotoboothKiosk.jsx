@@ -313,6 +313,85 @@ export default function PhotoboothKiosk({ config, booking }) {
         const w = (outW - margin * 2 - gap) / 2;
         const h = (outH - 360 - gap) / 2;
         return [
+  const [serverBooking, setServerBooking] = React.useState(() => {
+    if (!booking) return null;
+    return booking;
+  });
+
+  const [timeLeftMs, setTimeLeftMs] = React.useState(() => computeRemainingMs(booking));
+  const [graceMs, setGraceMs] = React.useState(0);
+  const [locked, setLocked] = React.useState(false);
+
+  React.useEffect(() => {
+    setServerBooking(booking || null);
+    setTimeLeftMs(computeRemainingMs(booking));
+    setGraceMs(0);
+    setLocked(false);
+  }, [booking]);
+
+  // tick timer if active
+  React.useEffect(() => {
+    const id = window.setInterval(() => {
+      const b = serverBooking;
+      const rem = computeRemainingMs(b);
+      if (rem === null) return;
+
+      if (rem <= 0) {
+        // grace period 10s
+        if (graceMs < 10000) {
+          setGraceMs((g) => Math.min(10000, g + 1000));
+          setTimeLeftMs(0);
+        } else {
+          setLocked(true);
+        }
+        return;
+      }
+
+      setTimeLeftMs(rem);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [serverBooking, graceMs]);
+
+  const canUseBooth = React.useMemo(() => {
+    if (!serverBooking) return true; // allow demo without booking
+    const st = serverBooking.status;
+    return (st === "active" || st === "paid") && !locked;
+  }, [serverBooking, locked]);
+
+  const startFromServerIfNeeded = React.useCallback(async () => {
+    if (!serverBooking) return;
+    // If already active, nothing to do
+    if (serverBooking.status === "active" && serverBooking.start_at) return;
+
+    try {
+      const res = await axios.post(
+        `${API}/booth/start`,
+        { booking_id: serverBooking.id },
+        { headers: getAuthHeaders() }
+      );
+      setServerBooking(res.data);
+      window.localStorage.setItem(
+        "photobooth_active_booking_server",
+        JSON.stringify(res.data)
+      );
+      toast({ title: "Sesi dimulai" });
+    } catch (e) {
+      toast({
+        title: "Tidak bisa mulai sesi",
+        description: e?.response?.data?.detail || "Pastikan operator login dan booking sudah PAID.",
+        variant: "destructive",
+      });
+    }
+  }, [serverBooking]);
+
+  const formatTimer = (ms) => {
+    if (ms === null) return null;
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  };
+
           { x: margin, y: 260, w, h },
           { x: margin + w + gap, y: 260, w, h },
           { x: margin, y: 260 + h + gap, w, h },
