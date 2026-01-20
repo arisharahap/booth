@@ -163,6 +163,28 @@ export default function OperatorPage() {
     }
   };
 
+  const startBooth = async (bookingId) => {
+    try {
+      const res = await axios.post(
+        `${API}/booth/start`,
+        { booking_id: bookingId },
+        { headers: authHeaders }
+      );
+      const active = res.data;
+      window.localStorage.setItem(
+        "photobooth_active_booking_server",
+        JSON.stringify(active)
+      );
+      window.location.href = mockBooth.routes.kioskPath;
+    } catch (e) {
+      toast({
+        title: "Gagal mulai booth",
+        description: e?.response?.data?.detail || "Coba lagi.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const searchBookings = async () => {
     if (!auth.token) return;
     try {
@@ -344,14 +366,7 @@ export default function OperatorPage() {
                             </Button>
                             <Button
                               className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
-                              onClick={() => {
-                                // pass active booking into booth
-                                window.localStorage.setItem(
-                                  "photobooth_active_booking_server",
-                                  JSON.stringify(b)
-                                );
-                                window.location.href = mockBooth.routes.kioskPath;
-                              }}
+                              onClick={() => startBooth(b.id)}
                               disabled={b.status !== "paid" && b.status !== "active"}
                             >
                               Mulai Booth
