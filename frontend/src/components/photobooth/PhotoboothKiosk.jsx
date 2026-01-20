@@ -625,6 +625,34 @@ export default function PhotoboothKiosk({ config, booking }) {
               Catatan: pembayaraan QRIS & booking akan dibuat benar-benar fungsional
               setelah backend & integrasi Duitku ditambahkan.
             </div>
+
+            {serverBooking ? (
+              <div className="mt-5 rounded-2xl border border-neutral-200 bg-white/70 p-4 text-sm">
+                <div className="font-semibold text-neutral-900">Booking aktif</div>
+                <div className="mt-1 text-muted-foreground">
+                  {bookingInfo?.name} • {bookingInfo?.whatsapp}
+                </div>
+                <div className="mt-2 text-muted-foreground">
+                  Status: <b>{bookingInfo?.status}</b>
+                  {timeLeftMs !== null ? (
+                    <>
+                      {" "}• Sisa waktu: <b>{formatTimer(timeLeftMs)}</b>
+                      {timeLeftMs <= 0 && graceMs > 0 ? (
+                        <> (grace {Math.ceil((10000 - graceMs) / 1000)}s)</>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-neutral-200 bg-white/70 p-4 text-sm">
+                <div className="font-semibold text-neutral-900">Booth terkunci</div>
+                <div className="mt-1 text-muted-foreground">
+                  Anda harus membuat booking dulu di <b>/booking</b>, lalu operator mulai sesi dari <b>/operator</b>.
+                </div>
+              </div>
+            )}
+
           </div>
 
           <div className="flex items-center justify-start lg:justify-end">
