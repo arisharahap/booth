@@ -130,6 +130,8 @@ export const mockBooking = {
   rules: {
     expiresSameDay: true,
     maxPrintCopies: 10,
+  },
+};
 
 // Frame gallery (MOCK)
 export const mockFrames = {
@@ -151,12 +153,8 @@ export async function loadFrameGallery(manifestUrl) {
     };
   });
 
-  // add any meta-only frames if needed later
   return {
     themes: defaultThemes,
     frames,
   };
 }
-
-  },
-};
