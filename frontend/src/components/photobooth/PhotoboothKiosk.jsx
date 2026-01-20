@@ -866,7 +866,7 @@ export default function PhotoboothKiosk({ config, booking }) {
                       className="w-full rounded-full bg-[#3B82F6] text-white hover:bg-[#2F6FE0]"
                       onClick={() => {
                         if (!output) return;
-                        printImageCopies(output, booking?.printCopies || 1);
+                        printImageCopies(output, bookingInfo?.printCopies || 1);
                       }}
                       disabled={!output}
                     >
