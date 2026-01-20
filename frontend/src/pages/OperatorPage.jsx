@@ -56,8 +56,36 @@ function printImage(dataUrl) {
   win.document.close();
 }
 
+function getToken() {
+  try {
+    return window.localStorage.getItem("operator_token") || "";
+  } catch {
+    return "";
+  }
+}
+
+function setToken(token) {
+  try {
+    window.localStorage.setItem("operator_token", token);
+  } catch {
+    // ignore
+  }
+}
+
 export default function OperatorPage() {
   const [sessions, setSessions] = React.useState(() => loadSessions());
+
+  // operator auth
+  const [pin, setPin] = React.useState("");
+  const [auth, setAuth] = React.useState(() => ({
+    token: getToken(),
+    operator: null,
+  }));
+
+  // bookings
+  const [bookings, setBookings] = React.useState([]);
+  const [queryWa, setQueryWa] = React.useState("");
+  const [queryEmail, setQueryEmail] = React.useState("");
 
   const refresh = () => setSessions(loadSessions());
 
