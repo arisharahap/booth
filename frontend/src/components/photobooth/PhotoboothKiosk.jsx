@@ -100,6 +100,28 @@ function printImageCopies(dataUrl, copies) {
       </body>
     </html>
   `);
+function readOperatorToken() {
+  try {
+    return window.localStorage.getItem("operator_token") || "";
+  } catch {
+    return "";
+  }
+}
+
+function getAuthHeaders() {
+  const t = readOperatorToken();
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
+function computeRemainingMs(booking) {
+  const start = booking?.start_at || booking?.startAt;
+  const expires = booking?.expires_at || booking?.expiresAt;
+  if (!start || !expires) return null;
+  const endMs = new Date(expires).getTime();
+  const nowMs = Date.now();
+  return endMs - nowMs;
+}
+
   win.document.close();
 }
 
