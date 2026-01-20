@@ -364,7 +364,7 @@ def test_mongo_connectivity():
         "name": "MongoDB Test User",
         "email": "mongotest@example.com",
         "whatsapp": "081999888777",
-        "booking_date": date.today().isoformat(),
+        "booking_date": today_wib,  # Use WIB timezone date
         "package_id": "p3",
         "frame_id": "test_frame",
         "print_copies": 1
