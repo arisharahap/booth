@@ -110,6 +110,19 @@ export const mockBooth = {
   },
   capture: {
     countdownSeconds: 3,
+
+// Booking config (MOCK)
+export const mockBooking = {
+  packages: [
+    { id: "p3", label: "Paket 3 Menit — Rp 25.000", durationMinutes: 3, price: 25000 },
+    { id: "p5", label: "Paket 5 Menit — Rp 30.000", durationMinutes: 5, price: 30000 },
+  ],
+  rules: {
+    expiresSameDay: true,
+    maxPrintCopies: 10,
+  },
+};
+
   },
   output: {
     // 2:3 ratio, good for photobooth print

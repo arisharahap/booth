@@ -36,6 +36,26 @@ export default function Navbar({ nav }) {
               {item.label}
             </a>
           ))}
+
+          {/* App shortcuts */}
+          <a
+            href="/booking"
+            className="text-sm font-semibold tracking-wide text-neutral-700 transition-colors duration-200 hover:text-neutral-900"
+          >
+            BOOKING
+          </a>
+          <a
+            href="/booth"
+            className="text-sm font-semibold tracking-wide text-neutral-700 transition-colors duration-200 hover:text-neutral-900"
+          >
+            BOOTH
+          </a>
+          <a
+            href="/operator"
+            className="text-sm font-semibold tracking-wide text-neutral-700 transition-colors duration-200 hover:text-neutral-900"
+          >
+            OPERATOR
+          </a>
         </div>
 
         <div className="flex items-center gap-2">
