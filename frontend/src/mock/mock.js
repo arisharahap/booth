@@ -1,4 +1,7 @@
 // MOCK DATA for Minarsih Product Detail clone (Paket 3)
+import { defaultThemes, frameMetaById } from "@/mock/mockFrames";
+
+
 // NOTE: This is MOCKED for now. Later we will replace with backend APIs.
 
 export const mockSite = {
