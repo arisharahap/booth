@@ -212,6 +212,7 @@ class MarkPaidIn(BaseModel):
 class StartBoothIn(BaseModel):
     booking_id: str
 
+
 # --- Photobooth API ---
 @api_router.post("/operators/login", response_model=OperatorLoginOut)
 async def operator_login(body: OperatorLoginIn):
