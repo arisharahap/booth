@@ -2,7 +2,6 @@ import React from "react";
 
 import TopLanguageBar from "@/components/minarsih/TopLanguageBar";
 import Navbar from "@/components/minarsih/Navbar";
-import OperatorGate from "@/components/operator/OperatorGate";
 import PhotoboothKiosk from "@/components/photobooth/PhotoboothKiosk";
 
 import { mockBooth, mockSite } from "@/mock/mock";
