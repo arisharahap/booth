@@ -63,9 +63,19 @@ function downloadDataUrl(dataUrl, filename) {
   a.remove();
 }
 
-function printImage(dataUrl) {
+function printImageCopies(dataUrl, copies) {
+  const n = Math.max(1, Math.min(10, Number(copies || 1)));
   const win = window.open("", "_blank", "noopener,noreferrer");
   if (!win) return;
+
+  const pages = new Array(n)
+    .fill(0)
+    .map(
+      () =>
+        `<div class="page"><img src="${dataUrl}" /></div>`
+    )
+    .join("\n");
+
   win.document.open();
   win.document.write(`
     <html>
@@ -74,11 +84,12 @@ function printImage(dataUrl) {
         <style>
           @page { margin: 0; }
           html, body { margin: 0; padding: 0; }
+          .page { page-break-after: always; }
           img { width: 100%; height: auto; display: block; }
         </style>
       </head>
       <body>
-        <img src="${dataUrl}" />
+        ${pages}
         <script>
           setTimeout(() => { window.print(); }, 250);
         </script>
