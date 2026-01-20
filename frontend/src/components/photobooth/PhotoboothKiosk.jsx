@@ -1,4 +1,5 @@
 import React from "react";
+import axios from "axios";
 import { Camera, Check, Download, Loader2, Printer, RefreshCcw, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
