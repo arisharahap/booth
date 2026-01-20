@@ -275,8 +275,8 @@ export default function BookingPage() {
                             variant="outline"
                             className="w-full justify-between rounded-lg"
                           >
-                            {form.watch("date")
-                              ? format(form.watch("date"), "PPP", { locale: idLocale })
+                            {form.getValues("date")
+                              ? format(form.getValues("date"), "PPP", { locale: idLocale })
                               : "Pilih tanggal"}
                             <CalendarIcon className="ml-2 h-4 w-4" />
                           </Button>
