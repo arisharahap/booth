@@ -138,10 +138,10 @@ export default function BookingPage() {
     };
   }, [form]);
 
+  const packageId = form.watch("packageId");
   const selectedPackage = React.useMemo(() => {
-    const pid = form.watch("packageId");
-    return packages.find((p) => p.id === pid) || null;
-  }, [packages, form]);
+    return packages.find((p) => p.id === packageId) || null;
+  }, [packages, packageId]);
 
   const selectedFrame = React.useMemo(() => {
     const fid = form.watch("frameId");
