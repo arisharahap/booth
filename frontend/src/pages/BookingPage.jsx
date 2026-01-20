@@ -299,7 +299,7 @@ export default function BookingPage() {
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                       <Label>Paket / Durasi</Label>
-                      <Select value={form.watch("packageId")} onValueChange={(v) => form.setValue("packageId", v)}>
+                      <Select value={form.getValues("packageId")} onValueChange={(v) => form.setValue("packageId", v)}>
                         <SelectTrigger className="rounded-lg">
                           <SelectValue placeholder="Pilih paket" />
                         </SelectTrigger>
