@@ -188,4 +188,3 @@ export default function FrameGallery({ frames, themes, onUseForBooking }) {
 }
 
 export default FrameGallery;
-
