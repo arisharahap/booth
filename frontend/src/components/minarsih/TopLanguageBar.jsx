@@ -36,6 +36,10 @@ function LangItem({ lang, active = false, onPick }) {
 }
 
 import { useLanguage } from "@/i18n/LanguageProvider";
+  const { lang, setLang, t, supported } = useLanguage();
+  const langs = languages && languages.length ? languages : supported;
+  const activeCode = currentCode || lang;
+
 
 export default function TopLanguageBar({ languages, currentCode }) {
   const [dismissed, setDismissed] = React.useState(() => {
