@@ -64,9 +64,9 @@ export default function LandingPage() {
               <Button
                 variant="outline"
                 className="rounded-full"
-                onClick={() => (window.location.href = mockBooth.routes.kioskPath)}
+                onClick={() => (window.location.href = "/operator")}
               >
-                Masuk Booth <Camera className="ml-2 h-4 w-4" />
+                Operator <Camera className="ml-2 h-4 w-4" />
               </Button>
             </div>
 
