@@ -393,6 +393,8 @@ export default function PhotoboothKiosk({ config, booking }) {
     }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   const compose = React.useCallback(
     async ({ captures: cap, frameSrc, layout: lay }) => {
       const outW = config.output.width;
