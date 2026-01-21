@@ -15,8 +15,8 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <TopLanguageBar currentCode={undefined} />
-      <Navbar />
+      <TopLanguageBar />
+      <Navbar nav={mockSite.nav} />
 
       <OperatorGate>
         {({ authHeaders }) => (
