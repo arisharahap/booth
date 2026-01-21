@@ -19,8 +19,13 @@ function App() {
           {/* Booking + payment */}
           <Route path="/booking" element={<BookingPage />} />
 
-          {/* Self-photobooth */}
-          <Route path="/booth" element={<BoothPage />} />
+          {/* Admin (web) */}
+          <Route path="/admin" element={<AdminPage />} />
+
+          {/* Kiosk (offline booth) */}
+          <Route path="/kiosk" element={<KioskPage />} />
+
+          {/* Operator */}
           <Route path="/operator" element={<OperatorPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
