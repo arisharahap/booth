@@ -99,9 +99,9 @@ export default function FrameGallery({ frames, themes, onUseForBooking }) {
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="text-2xl font-extrabold tracking-tight">Galeri Frame & Event</div>
+            <div className="text-2xl font-extrabold tracking-tight">{t("section_gallery_title")}</div>
             <div className="mt-1 text-sm text-muted-foreground">
-              Pilih tema event, preview frame, lalu gunakan untuk booking.
+              {t("section_gallery_subtitle")}
             </div>
           </div>
 
