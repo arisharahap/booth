@@ -228,15 +228,28 @@ export default function FrameManager({ authHeaders }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {frames.map((f) => (
               <div key={f.id} className="rounded-2xl border p-3">
-                <div className="text-sm font-bold text-neutral-900">{f.name}</div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {(f.tags || []).join(", ") || "-"}
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-neutral-900">{f.name}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {(f.tags || []).join(", ") || "-"}
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    className="h-9 rounded-full"
+                    onClick={() => toggleActive(f)}
+                  >
+                    {f.active ? "Nonaktifkan" : "Aktifkan"}
+                  </Button>
                 </div>
+
                 {f.urls?.r4 ? (
                   <div className="mt-2 aspect-[2/3] overflow-hidden rounded-xl border bg-muted">
                     <img src={f.urls.r4} alt={f.name} className="h-full w-full object-contain" />
                   </div>
                 ) : null}
+
                 <div className="mt-2 text-xs text-muted-foreground">
                   Status: <b>{f.active ? "aktif" : "nonaktif"}</b>
                 </div>
