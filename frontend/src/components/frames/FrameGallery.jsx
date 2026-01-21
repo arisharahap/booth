@@ -21,7 +21,7 @@ function FramePreviewDialog({ open, onOpenChange, frame, onUseForBooking }) {
             <Sparkles className="h-5 w-5" /> {frame?.name || "Frame"}
           </DialogTitle>
           <DialogDescription>
-            Preview frame ukuran 2:3 (1200×1800). Anda bisa gunakan ini saat booking.
+            Preview frame tersedia untuk ukuran 2R (750×1050) dan 4R (1200×1800).
           </DialogDescription>
         </DialogHeader>
 
