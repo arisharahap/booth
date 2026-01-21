@@ -59,7 +59,7 @@ export default function LandingPage() {
                 className="rounded-full bg-neutral-900 text-white hover:bg-neutral-800"
                 onClick={() => (window.location.href = "/booking")}
               >
-                Mulai Booking <ArrowRight className="ml-2 h-4 w-4" />
+                {t("cta_booking")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
               <Button
                 variant="outline"
