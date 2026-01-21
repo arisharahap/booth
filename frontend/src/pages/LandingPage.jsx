@@ -13,6 +13,7 @@ import FrameGallery from "@/components/frames/FrameGallery";
 import { mockBooth, mockSite, loadFrameGallery } from "@/mock/mock";
 
 export default function LandingPage() {
+  const { t } = useLanguage();
   const [gallery, setGallery] = React.useState({ themes: [], frames: [] });
 
   React.useEffect(() => {
