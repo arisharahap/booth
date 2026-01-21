@@ -35,7 +35,9 @@ function LangItem({ lang, active = false, onPick }) {
   );
 }
 
-export default function TopLanguageBar({ languages, currentCode = "id" }) {
+import { useLanguage } from "@/i18n/LanguageProvider";
+
+export default function TopLanguageBar({ languages, currentCode }) {
   const [dismissed, setDismissed] = React.useState(() => {
     return window.localStorage.getItem("minarsih_langbar_dismissed") === "1";
   });
