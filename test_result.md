@@ -149,6 +149,21 @@
 ##         agent: "testing"
 ##         comment: "✅ VERIFIED: All booking APIs working perfectly. POST /api/bookings creates booking with status=pending_payment. POST /api/bookings/{id}/mark_paid changes status to paid (only for today's bookings, correctly expires old ones). POST /api/booth/start sets status=active with proper start_at/expires_at timestamps. POST /api/bookings/search finds bookings by whatsapp/email. GET /api/bookings/today lists paid/active bookings. MongoDB writes confirmed working. All edge cases handled correctly."
 ##
+##   - task: "Frames upload APIs (multipart upload with variants)"
+##     implemented: true
+##     working: true
+##     file: "/app/backend/server.py"
+##     stuck_count: 0
+##     priority: "high"
+##     needs_retesting: false
+##     status_history:
+##       - working: false
+##         agent: "testing"
+##         comment: "Initial testing failed with 520 error on upload complete due to MongoDB ObjectId serialization issue."
+##       - working: true
+##         agent: "testing"
+##         comment: "✅ VERIFIED: All frames APIs working perfectly. POST /api/frames/upload/init creates upload session. POST /api/frames/upload/part handles multipart chunks. POST /api/frames/upload/complete processes upload and creates variants (r2=750x1050, r4=1200x1800). GET /api/frames lists uploaded frames. GET /api/files/frames/{frame_id}/{filename} serves frame files with correct content-type. Fixed ObjectId serialization issue. All 7 frame tests passed including variant size verification."
+##
 ## frontend:
 ##   - task: "Elegant landing + Frame & Event gallery"
 ##     implemented: true
