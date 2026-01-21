@@ -187,4 +187,4 @@ export default function FrameGallery({ frames, themes, onUseForBooking }) {
   );
 }
 
-// (no-op) kept for safety
+ 
