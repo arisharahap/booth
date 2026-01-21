@@ -34,6 +34,19 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI()
 
 # Timezone
+
+UPLOAD_DIR = ROOT_DIR / "uploads"
+FRAMES_DIR = UPLOAD_DIR / "frames"
+TMP_DIR = UPLOAD_DIR / "tmp"
+FRAMES_DIR.mkdir(parents=True, exist_ok=True)
+TMP_DIR.mkdir(parents=True, exist_ok=True)
+
+FRAME_VARIANTS = {
+    "r2": (750, 1050),
+    "r4": (1200, 1800),
+}
+
+
 TZ = ZoneInfo("Asia/Jakarta")
 
 # Password hashing for operator PIN
