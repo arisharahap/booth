@@ -46,13 +46,12 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-14 pt-14 lg:grid-cols-2 lg:pb-20">
           <div className="pt-3">
             <div className="text-[52px] font-black leading-[0.95] tracking-tight text-neutral-900 sm:text-[72px]">
-              Self
+              {t("landing_title").split(" ")[0]}
               <br />
-              Photobooth
+              {t("landing_title").split(" ").slice(1).join(" ")}
             </div>
             <div className="mt-4 max-w-xl text-base leading-7 text-neutral-700">
-              Booking dulu (pilih paket 3/5 menit, pilih frame, jumlah copy print),
-              lalu di booth tinggal foto. Tampilan dibuat elegan dan siap untuk event.
+              {t("landing_subtitle")}
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
