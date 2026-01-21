@@ -39,7 +39,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <TopLanguageBar languages={mockSite.languages} currentCode="id" />
+      <TopLanguageBar />
       <Navbar nav={mockSite.nav} />
 
       <section className="w-full" style={heroStyle}>
