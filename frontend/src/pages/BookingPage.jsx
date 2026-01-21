@@ -77,6 +77,7 @@ function loadPreselectedFrameId() {
 }
 
 export default function BookingPage() {
+  const { lang, t } = useLanguage();
   const [frames, setFrames] = React.useState([]);
   const [payOpen, setPayOpen] = React.useState(false);
   const [lastBooking, setLastBooking] = React.useState(null);
