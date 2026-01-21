@@ -42,7 +42,6 @@ async function chunkUpload({ file, authHeaders, meta, onProgress }) {
     form.append("part_number", String(part + 1));
     form.append("chunk", blob, file.name);
 
-    // eslint-disable-next-line no-await-in-loop
     await axios.post(`${API}/frames/upload/part`, form, {
       headers: { ...authHeaders },
     });
