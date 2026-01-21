@@ -86,7 +86,7 @@ export default function FrameManager({ authHeaders }) {
     } catch {
       setFrames([]);
     }
-  }, []);
+  }, [authHeaders]);
 
   React.useEffect(() => {
     loadFrames();
