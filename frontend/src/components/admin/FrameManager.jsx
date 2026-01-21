@@ -73,7 +73,7 @@ export default function FrameManager({ authHeaders }) {
 
   const loadFrames = React.useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/frames`);
+      const res = await axios.get(`${API}/admin/frames`, { headers: authHeaders });
       setFrames(Array.isArray(res.data) ? res.data : []);
     } catch {
       setFrames([]);
