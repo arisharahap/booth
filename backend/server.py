@@ -244,6 +244,12 @@ class FrameOut(BaseModel):
     active: bool = True
     created_at: str
     urls: dict
+class FrameUpdateIn(BaseModel):
+    name: str | None = None
+    tags: list[str] | None = None
+    active: bool | None = None
+
+
 
 
 class BookingSearchIn(BaseModel):
@@ -358,6 +364,31 @@ async def create_booking(body: BookingCreate):
 
     await db.bookings.insert_one(doc)
     return doc
+
+
+@api_router.get("/admin/frames", response_model=list[FrameOut])
+async def admin_list_frames(ctx=Depends(require_operator_token)):
+    frames = await db.frames.find({}, {"_id": 0}).to_list(500)
+    return frames
+
+
+@api_router.patch("/admin/frames/{frame_id}", response_model=FrameOut)
+async def admin_update_frame(
+    frame_id: str, body: FrameUpdateIn, ctx=Depends(require_operator_token)
+):
+    update = {k: v for k, v in body.model_dump().items() if v is not None}
+    if not update:
+        f = await db.frames.find_one({"id": frame_id}, {"_id": 0})
+        if not f:
+            raise HTTPException(status_code=404, detail="Frame not found")
+        return f
+
+    await db.frames.update_one({"id": frame_id}, {"$set": update})
+    f = await db.frames.find_one({"id": frame_id}, {"_id": 0})
+    if not f:
+        raise HTTPException(status_code=404, detail="Frame not found")
+    return f
+
 
 # --- Frames API ---
 @api_router.get("/frames", response_model=list[FrameOut])
