@@ -218,6 +218,34 @@ class BookingOut(BaseModel):
     updated_at: str
 
 
+
+# --- Frame Upload Models ---
+class FrameUploadInitIn(BaseModel):
+    filename: str
+    content_type: str
+    total_bytes: int
+    total_parts: int
+    meta: dict
+
+
+class FrameUploadInitOut(BaseModel):
+    upload_id: str
+
+
+class FrameUploadCompleteIn(BaseModel):
+    upload_id: str
+
+
+class FrameOut(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    name: str
+    tags: list[str] = []
+    active: bool = True
+    created_at: str
+    urls: dict
+
+
 class BookingSearchIn(BaseModel):
     booking_date: str
     whatsapp: str | None = None
