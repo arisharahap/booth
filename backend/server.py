@@ -503,7 +503,9 @@ async def frames_upload_complete(body: FrameUploadCompleteIn, ctx=Depends(requir
         {"$set": {"status": "completed", "frame_id": frame_id}},
     )
 
-    return doc
+    # Return the document without MongoDB's _id field
+    result_doc = await db.frames.find_one({"id": frame_id}, {"_id": 0})
+    return result_doc
 
 
 @api_router.get("/files/frames/{frame_id}/{filename}")
