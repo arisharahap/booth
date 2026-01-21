@@ -186,5 +186,3 @@ export default function FrameGallery({ frames, themes, onUseForBooking }) {
     </section>
   );
 }
-
- 
