@@ -57,7 +57,7 @@ export default function TopLanguageBar({ languages, currentCode }) {
   }, []);
 
   const current =
-    languages.find((l) => l.code === currentCode) || languages[0] || null;
+    langs.find((l) => l.code === activeCode) || langs[0] || null;
 
   if (!current) return null;
 
