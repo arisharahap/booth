@@ -96,8 +96,13 @@ export default function TopLanguageBar({ languages, currentCode }) {
           <DropdownMenuContent className="w-[220px] rounded-2xl p-2" align="end">
             <div className="px-2 py-1 text-[0.9rem] font-bold">Bahasa</div>
             <div className="mt-1 space-y-1">
-              {languages.map((l) => (
-                <LangItem key={l.code} lang={l} active={l.code === currentCode} />
+              {langs.map((l) => (
+                <LangItem
+                  key={l.code}
+                  lang={l}
+                  active={l.code === activeCode}
+                  onPick={(code) => setLang(code)}
+                />
               ))}
             </div>
           </DropdownMenuContent>
