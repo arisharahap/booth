@@ -101,7 +101,8 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-6 text-xs text-muted-foreground">
-              Catatan: Galeri frame & event menggunakan data <b>MOCK</b> (manifest + mock). Upload frame via admin akan ditambahkan saat backend.
+              Catatan: Saat ini galeri masih <b>MOCK</b> (manifest). Setelah fitur Admin Upload diaktifkan penuh,
+              frame akan diambil dari server.
             </div>
           </div>
 
