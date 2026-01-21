@@ -470,7 +470,6 @@ export default function PhotoboothKiosk({ config, booking }) {
 
       return canvas.toDataURL("image/jpeg", 0.9);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [config.output]
   );
 
