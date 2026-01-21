@@ -359,6 +359,166 @@ async def create_booking(body: BookingCreate):
     await db.bookings.insert_one(doc)
     return doc
 
+# --- Frames API ---
+@api_router.get("/frames", response_model=list[FrameOut])
+async def list_frames():
+    frames = await db.frames.find({"active": True}, {"_id": 0}).to_list(500)
+    return frames
+
+
+@api_router.post("/frames/upload/init", response_model=FrameUploadInitOut)
+async def frames_upload_init(body: FrameUploadInitIn, ctx=Depends(require_operator_token)):
+    if body.content_type not in {"image/png", "image/x-png"}:
+        raise HTTPException(status_code=400, detail="Only PNG allowed")
+
+    upload_id = new_id()
+    tmp_path = str(TMP_DIR / f"{upload_id}.part")
+
+    await db.frame_uploads.insert_one(
+        {
+            "upload_id": upload_id,
+            "filename": body.filename,
+            "content_type": body.content_type,
+            "total_bytes": body.total_bytes,
+            "total_parts": body.total_parts,
+            "received_parts": 0,
+            "meta": body.meta,
+            "tmp_path": tmp_path,
+            "created_at": now_wib().isoformat(),
+            "status": "uploading",
+        }
+    )
+
+    # create empty file
+    async with aiofiles.open(tmp_path, "wb") as f:
+        await f.write(b"")
+
+    return {"upload_id": upload_id}
+
+
+@api_router.post("/frames/upload/part")
+async def frames_upload_part(
+    upload_id: str = File(...),
+    part_number: str = File(...),
+    chunk: UploadFile = File(...),
+    ctx=Depends(require_operator_token),
+):
+    sess = await db.frame_uploads.find_one({"upload_id": upload_id})
+    if not sess or sess.get("status") != "uploading":
+        raise HTTPException(status_code=400, detail="Invalid upload session")
+
+    # append chunk
+    async with aiofiles.open(sess["tmp_path"], "ab") as f:
+        data = await chunk.read()
+        await f.write(data)
+
+    await db.frame_uploads.update_one(
+        {"upload_id": upload_id},
+        {"$inc": {"received_parts": 1}},
+    )
+
+    return {"ok": True, "part": int(part_number)}
+
+
+def _safe_slug(s: str) -> str:
+    keep = []
+    for ch in s.lower():
+        if ch.isalnum() or ch in {"-", "_"}:
+            keep.append(ch)
+        elif ch.isspace():
+            keep.append("-")
+    out = "".join(keep).strip("-")
+    return out or "frame"
+
+
+async def _write_variant(src_path: str, out_path: str, size: tuple[int, int]):
+    # PIL is sync; use minimal processing
+    img = Image.open(src_path)
+    img = img.convert("RGBA")
+    target_w, target_h = size
+
+    # Fit contain (do not crop), centered on transparent background
+    canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    img.thumbnail((target_w, target_h), Image.LANCZOS)
+    x = (target_w - img.width) // 2
+    y = (target_h - img.height) // 2
+    canvas.paste(img, (x, y), img)
+    canvas.save(out_path, format="PNG", optimize=True)
+
+
+@api_router.post("/frames/upload/complete")
+async def frames_upload_complete(body: FrameUploadCompleteIn, ctx=Depends(require_operator_token)):
+    sess = await db.frame_uploads.find_one({"upload_id": body.upload_id})
+    if not sess or sess.get("status") != "uploading":
+        raise HTTPException(status_code=400, detail="Invalid upload session")
+
+    tmp_path = sess["tmp_path"]
+
+    # validate size
+    stat = os.stat(tmp_path)
+    if stat.st_size != int(sess.get("total_bytes", stat.st_size)):
+        raise HTTPException(status_code=400, detail="Upload size mismatch")
+
+    # verify PNG signature (first 8 bytes)
+    async with aiofiles.open(tmp_path, "rb") as f:
+        head = await f.read(8)
+    if head != b"\x89PNG\r\n\x1a\n":
+        raise HTTPException(status_code=400, detail="Invalid PNG")
+
+    meta = sess.get("meta") or {}
+    name = meta.get("name") or os.path.splitext(sess.get("filename") or "frame")[0]
+    tags = meta.get("tags") or []
+    active = bool(meta.get("active", True))
+
+    frame_id = new_id()
+    slug = _safe_slug(name)
+
+    base_dir = FRAMES_DIR / frame_id
+    base_dir.mkdir(parents=True, exist_ok=True)
+
+    original_path = str(base_dir / f"{slug}-original.png")
+    os.replace(tmp_path, original_path)
+
+    urls = {}
+    # generate variants
+    for key, (w, h) in FRAME_VARIANTS.items():
+        out_path = str(base_dir / f"{slug}-{key}.png")
+        await _write_variant(original_path, out_path, (w, h))
+        urls[key] = f"/api/files/frames/{frame_id}/{os.path.basename(out_path)}"
+
+    urls["original"] = f"/api/files/frames/{frame_id}/{os.path.basename(original_path)}"
+
+    doc = {
+        "id": frame_id,
+        "name": name,
+        "tags": tags,
+        "active": active,
+        "created_at": now_wib().isoformat(),
+        "urls": urls,
+    }
+
+    await db.frames.insert_one(doc)
+    await db.frame_uploads.update_one(
+        {"upload_id": body.upload_id},
+        {"$set": {"status": "completed", "frame_id": frame_id}},
+    )
+
+    return doc
+
+
+@api_router.get("/files/frames/{frame_id}/{filename}")
+async def get_frame_file(frame_id: str, filename: str):
+    # Basic path safety
+    file_path = FRAMES_DIR / frame_id / filename
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+
+    from fastapi.responses import FileResponse
+
+    return FileResponse(str(file_path), media_type="image/png")
+
+
+
 
 @api_router.get("/bookings/today", response_model=list[BookingOut])
 async def bookings_today(ctx=Depends(require_operator_token)):
