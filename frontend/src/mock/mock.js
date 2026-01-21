@@ -103,7 +103,7 @@ export function buildWhatsAppLink({ phoneE164, message }) {
 // Photobooth app config (MOCK)
 export const mockBooth = {
   routes: {
-    kioskPath: "/booth",
+    kioskPath: "/kiosk",
     operatorPath: "/operator",
   },
   frames: {

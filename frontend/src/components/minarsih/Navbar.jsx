@@ -36,18 +36,12 @@ export default function Navbar({ nav }) {
             </a>
           ))}
 
-          {/* App shortcuts */}
+          {/* App shortcuts (web only) */}
           <a
             href="/booking"
             className="text-sm font-semibold tracking-wide text-neutral-700 transition-colors duration-200 hover:text-neutral-900"
           >
             BOOKING
-          </a>
-          <a
-            href="/booth"
-            className="text-sm font-semibold tracking-wide text-neutral-700 transition-colors duration-200 hover:text-neutral-900"
-          >
-            BOOTH
           </a>
           <a
             href="/operator"
