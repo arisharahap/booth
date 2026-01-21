@@ -68,7 +68,7 @@ export default function TopLanguageBar({ languages, currentCode }) {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 py-2">
         <span className="hidden text-sm font-medium md:block">
-          We Use Language, Change Language Here
+          {t("topbar_message")}
         </span>
         <span className="block text-sm font-medium md:hidden">
           Change Language Here
