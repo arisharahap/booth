@@ -3,6 +3,7 @@ import { ArrowRight, Camera, ShieldCheck } from "lucide-react";
 
 import TopLanguageBar from "@/components/minarsih/TopLanguageBar";
 import Navbar from "@/components/minarsih/Navbar";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
