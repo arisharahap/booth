@@ -145,6 +145,25 @@ export default function FrameManager({ authHeaders }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+
+  const toggleActive = async (f) => {
+    try {
+      const next = await updateFrame({
+        id: f.id,
+        patch: { active: !f.active },
+        authHeaders,
+      });
+      setFrames((prev) => prev.map((x) => (x.id === f.id ? next : x)));
+      toast({ title: `Frame ${next.active ? "diaktifkan" : "dinonaktifkan"}` });
+    } catch (e) {
+      toast({
+        title: "Gagal update",
+        description: e?.response?.data?.detail || "Coba lagi",
+        variant: "destructive",
+      });
+    }
+  };
+
       <Card className="border-neutral-200">
         <CardHeader>
           <CardTitle className="text-lg">{t("admin_upload")}</CardTitle>
