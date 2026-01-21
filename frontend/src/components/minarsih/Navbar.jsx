@@ -58,24 +58,12 @@ export default function Navbar({ nav }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="rounded-full border-neutral-300 bg-white px-4"
-            onClick={() => {
-              window.localStorage.setItem("minarsih_last_action", "login");
-            }}
+          <a
+            href="/admin"
+            className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 transition-colors duration-200 hover:bg-neutral-50"
           >
-            {nav.actions[0]?.label || "Login"}
-          </Button>
-          <Button
-            variant="outline"
-            className="rounded-full border-neutral-300 bg-white px-4"
-            onClick={() => {
-              window.localStorage.setItem("minarsih_last_action", "register");
-            }}
-          >
-            {nav.actions[1]?.label || "Register"}
-          </Button>
+            Admin
+          </a>
         </div>
       </div>
     </div>
