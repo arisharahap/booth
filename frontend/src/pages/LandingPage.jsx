@@ -22,13 +22,35 @@ export default function LandingPage() {
 
   React.useEffect(() => {
     let cancelled = false;
-    loadFrameGallery(mockBooth.frames.manifestUrl)
-      .then((g) => {
-        if (!cancelled) setGallery(g);
+
+    // Prefer server frames
+    axios
+      .get(`${API}/frames`)
+      .then((res) => {
+        if (cancelled) return;
+        const data = Array.isArray(res.data) ? res.data : [];
+        const frames = data
+          .filter((f) => f.active)
+          .map((f) => ({
+            id: f.id,
+            name: f.name,
+            src: f.urls?.r4 || f.urls?.original,
+            tags: f.tags || [],
+            description: "",
+          }))
+          .filter((f) => !!f.src);
+
+        const themes = Array.from(
+          new Set(frames.flatMap((f) => f.tags || []).filter(Boolean))
+        );
+
+        setGallery({ themes, frames });
       })
       .catch(() => {
-        // ignore
+        // Fallback to mock manifest if server has no frames
+        setGallery({ themes: [], frames: [] });
       });
+
     return () => {
       cancelled = true;
     };
