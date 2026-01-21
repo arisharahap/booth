@@ -59,6 +59,14 @@ async function chunkUpload({ file, authHeaders, meta, onProgress }) {
   return complete.data;
 }
 
+async function updateFrame({ id, patch, authHeaders }) {
+  const res = await axios.patch(`${API}/admin/frames/${id}`, patch, {
+    headers: authHeaders,
+  });
+  return res.data;
+}
+
+
 export default function FrameManager({ authHeaders }) {
   const { t } = useLanguage();
   const [frames, setFrames] = React.useState([]);
