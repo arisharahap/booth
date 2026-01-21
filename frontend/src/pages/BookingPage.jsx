@@ -102,8 +102,8 @@ export default function BookingPage() {
   React.useEffect(() => {
     let cancelled = false;
 
-    // frames
-    loadFrames(mockBooth.frames.manifestUrl).then((f) => {
+    // frames (server)
+    loadFramesFromServer().then((f) => {
       if (cancelled) return;
       setFrames(f);
       const pre = loadPreselectedFrameId();
