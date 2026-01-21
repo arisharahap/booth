@@ -15,7 +15,7 @@ function LangItem({ lang, active = false, onPick }) {
       className={`gap-3 rounded-lg py-2 ${active ? "bg-secondary" : ""}`}
       onSelect={(e) => {
         e.preventDefault();
-        // In clone mode, links are not navigated.
+        onPick?.(lang.code);
       }}
     >
       <img
