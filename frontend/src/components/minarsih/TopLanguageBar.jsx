@@ -71,7 +71,7 @@ export default function TopLanguageBar({ languages, currentCode }) {
           {t("topbar_message")}
         </span>
         <span className="block text-sm font-medium md:hidden">
-          Change Language Here
+          {t("topbar_message")}
         </span>
 
         <DropdownMenu>
