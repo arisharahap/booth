@@ -1,5 +1,6 @@
 import React from "react";
 import { Check, Sparkles } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 import {
   Dialog,
