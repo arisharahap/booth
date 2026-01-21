@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 
-function LangItem({ lang, active = false }) {
+function LangItem({ lang, active = false, onPick }) {
   return (
     <DropdownMenuItem
       className={`gap-3 rounded-lg py-2 ${active ? "bg-secondary" : ""}`}
