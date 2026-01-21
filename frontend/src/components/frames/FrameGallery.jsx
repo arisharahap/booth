@@ -85,9 +85,8 @@ function FramePreviewDialog({ open, onOpenChange, frame, onUseForBooking }) {
   );
 }
 
-  const { t } = useLanguage();
-
 export default function FrameGallery({ frames, themes, onUseForBooking }) {
+  const { t } = useLanguage();
   const [selectedTheme, setSelectedTheme] = React.useState("all");
   const [open, setOpen] = React.useState(false);
   const [activeFrame, setActiveFrame] = React.useState(null);
