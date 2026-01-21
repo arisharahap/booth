@@ -143,9 +143,6 @@ export default function FrameManager({ authHeaders }) {
     }
   };
 
-  return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-
   const toggleActive = async (f) => {
     try {
       const next = await updateFrame({
@@ -154,7 +151,9 @@ export default function FrameManager({ authHeaders }) {
         authHeaders,
       });
       setFrames((prev) => prev.map((x) => (x.id === f.id ? next : x)));
-      toast({ title: `Frame ${next.active ? "diaktifkan" : "dinonaktifkan"}` });
+      toast({
+        title: `Frame ${next.active ? "diaktifkan" : "dinonaktifkan"}`,
+      });
     } catch (e) {
       toast({
         title: "Gagal update",
@@ -163,6 +162,9 @@ export default function FrameManager({ authHeaders }) {
       });
     }
   };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
 
       <Card className="border-neutral-200">
         <CardHeader>
