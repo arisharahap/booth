@@ -33,15 +33,18 @@ import { mockBooth, mockBooking, mockSite } from "@/mock/mock";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-async function loadFrames(manifestUrl) {
+async function loadFramesFromServer() {
   try {
-    const res = await fetch(manifestUrl, { cache: "no-store" });
-    const json = await res.json();
-    return (json.frames || []).map((f) => ({
-      id: f.id,
-      name: f.name,
-      src: f.src,
-    }));
+    const res = await axios.get(`${API}/frames`);
+    const data = Array.isArray(res.data) ? res.data : [];
+    return data
+      .filter((f) => f.active)
+      .map((f) => ({
+        id: f.id,
+        name: f.name,
+        src: f.urls?.r4 || f.urls?.original,
+      }))
+      .filter((f) => !!f.src);
   } catch {
     return [];
   }
