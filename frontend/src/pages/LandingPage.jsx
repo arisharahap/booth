@@ -1,4 +1,5 @@
 import React from "react";
+import axios from "axios";
 import { ArrowRight, Camera, ShieldCheck } from "lucide-react";
 
 import TopLanguageBar from "@/components/minarsih/TopLanguageBar";
@@ -10,7 +11,10 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import FrameGallery from "@/components/frames/FrameGallery";
 
-import { mockBooth, mockSite, loadFrameGallery } from "@/mock/mock";
+import { mockBooth, mockSite } from "@/mock/mock";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 export default function LandingPage() {
   const { t } = useLanguage();
