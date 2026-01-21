@@ -4,7 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import LandingPage from "@/pages/LandingPage";
 import BookingPage from "@/pages/BookingPage";
-import BoothPage from "@/pages/BoothPage";
+import AdminPage from "@/pages/AdminPage";
+import KioskPage from "@/pages/KioskPage";
 import OperatorPage from "@/pages/OperatorPage";
 
 function App() {
